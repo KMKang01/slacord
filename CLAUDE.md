@@ -23,9 +23,8 @@ slacord/
 
 ### 개발 로드맵
 
-- Phase 1 (현재): 채팅 MVP - 팀/채널/실시간 메시지
-- Phase 2: 이슈 트래커
-- Phase 3: 문서/위키
+- Phase 1 (완료): 채팅 MVP - 팀/채널/실시간 메시지 (auth, team, channel, message 4개 모듈)
+- Phase 2 (현재): GitHub Webhook 연동, 이슈 트래커, 팀원 프레즌스, 공지, 문서/위키
 - Phase Future: Electron 앱 (web 패키지와 코드 공유)
 
 ### 핵심 설계 원칙
@@ -229,8 +228,42 @@ if (!user?.userId) {
 
 ### 로깅 컨벤션
 
+런타임 로그(`logger.log/warn/error`)는 **영어**로 작성. 코드 주석 및 JSDoc은 한국어.
+
 ```typescript
-// [메서드명] 설명: 결과 형식
+// 올바른 예 - 런타임 로그는 영어
+logger.log('[sendMessage] Message saved: channelId=xxx');
+logger.error('[handleMessage] Failed to process message', error.stack);
+logger.log('Server running on port 8082');
+
+// 잘못된 예 - 런타임 로그에 한국어
 logger.log('[sendMessage] 메시지 전송 완료: channelId=xxx');
-logger.error('[handleMessage] 처리 실패', error.stack);
+logger.log('서버 실행 중: 8082포트');
+```
+
+---
+
+## 6. 커밋 컨벤션
+
+```
+형식: <scope>(<domain>): <설명>
+
+scope:
+  feat     - 새 기능
+  fix      - 버그 수정
+  refactor - 리팩토링 (기능 변경 없음)
+  chore    - 빌드, 설정, 패키지 변경
+  docs     - 문서 변경
+
+domain (괄호 안):
+  backend  - 백엔드 전용 변경
+  frontend - 프론트엔드 전용 변경
+  생략     - 양쪽 모두 해당
+
+예시:
+  feat(backend): GitHub Webhook 알림 모듈 추가
+  feat(frontend): 칸반 보드 UI 구현
+  fix(backend): 메시지 페이지네이션 커서 오류 수정
+  chore: socket.io-client, zustand 패키지 설치
+  refactor(backend): message 모듈 reactions 필드 추가
 ```
