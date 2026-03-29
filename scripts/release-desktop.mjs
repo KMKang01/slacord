@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const desktopPkg = path.join(repoDir, 'packages/desktop/package.json');
+const siteConfig = path.join(repoDir, 'packages/web/src/shared/config/site.ts');
 
 function run(cmd) {
     return execSync(cmd, { cwd: repoDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] }).trim();
@@ -48,13 +49,22 @@ if (status) {
     process.exit(1);
 }
 
-// 버전 업데이트
+// 버전 업데이트 — desktop package.json
 pkg.version = newVersion;
 await writeFile(desktopPkg, `${JSON.stringify(pkg, null, 2)}\n`);
 console.log(`✓ desktop 버전: ${oldVersion} → ${newVersion}`);
 
+// 버전 업데이트 — site.ts desktopVersion
+const site = await readFile(siteConfig, 'utf8');
+const updatedSite = site.replace(
+    /desktopVersion:\s*'[^']*'/,
+    `desktopVersion: '${newVersion}'`,
+);
+await writeFile(siteConfig, updatedSite);
+console.log(`✓ site.ts desktopVersion: ${oldVersion} → ${newVersion}`);
+
 // 커밋 + 태그
-run(`git add packages/desktop/package.json`);
+run(`git add packages/desktop/package.json packages/web/src/shared/config/site.ts`);
 run(`git commit -m "release(desktop): v${newVersion}"`);
 run(`git tag v${newVersion}`);
 console.log(`✓ 커밋 + 태그 v${newVersion} 생성`);
